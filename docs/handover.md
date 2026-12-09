@@ -318,8 +318,8 @@ pointer:
 
 - ~~Recruiter-facing README + resume bullets~~ — **DONE 2026-07-11**:
   README rewritten from measured numbers; Dublin Bikes project added to
-  all three tailored resumes in `Z:\Claude\resume-tailored\` (DOCX+PDF
-  regenerated, 2 pages each) and to `Z:\Claude\LINKEDIN_PROFILE_KIT.md`
+  all three tailored resumes (DOCX+PDF regenerated, 2 pages each) and
+  to the LinkedIn profile kit
   (About bullet, ready-to-paste Projects entry, skills keywords). User
   confirmed LinkedIn itself updated 2026-07-11 (project + skill tags).
 - Automated weekly retraining (GitHub Actions job retrains on ingested
