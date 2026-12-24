@@ -29,7 +29,7 @@ before** the model/serving code that had to beat/match them existed
 ## Architecture
 
 ```
-JCDecaux live API ──► FastAPI app (Docker, Render) ──► live count + 1-hour forecast
+Dublinbikes GBFS  ──► FastAPI app (Docker, Render) ──► live count + 1-hour forecast
                           ▲ auto-deploy on push to main
                           │ model v1: HistGradientBoostingRegressor
                           │ (sklearn 1.9.0, 9 features, lags via
@@ -68,14 +68,15 @@ psycopg 3 · pytest
 
 ```
 pip install -r requirements.txt
-uvicorn app.main:app --reload      # needs JCDECAUX_API_KEY in .env
+uvicorn app.main:app --reload
 pytest                             # 20 tests, no network/DB required
 ```
 
 ## Data sources
 
-- Live: [JCDecaux Open Data API](https://developer.jcdecaux.com)
-  (contract `dublin`)
+- Live: the operator's public Dublinbikes
+  [GBFS feed](https://data.smartdublin.ie/dataset/dublinbikes-api)
+  (no API key)
 - Historical: [Smart Dublin](https://data.smartdublin.ie) dublinbikes
   GBFS-style monthly archives (Mar–May 2026; download URLs in
   `data/DATA_AUDIT.md` — raw CSVs are gitignored)

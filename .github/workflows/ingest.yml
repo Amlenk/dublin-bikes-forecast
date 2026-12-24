@@ -20,5 +20,4 @@ jobs:
       - run: pip install requests "psycopg[binary]"
       - run: python scripts/ingest_snapshot.py
         env:
-          JCDECAUX_API_KEY: ${{ secrets.JCDECAUX_API_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

@@ -3,21 +3,20 @@ to the `snapshots` table (Neon Postgres — see db/schema.sql).
 
 Runs unattended on a GitHub Actions schedule
 (.github/workflows/ingest.yml). Exits non-zero on any failure so the
-workflow run shows red instead of silently green. Duplicate feed
-timestamps are skipped via ON CONFLICT DO NOTHING (the feed refreshes
-per-station at its own pace; re-inserts are expected).
+workflow run shows red instead of silently green; a stale feed counts
+as a failure (see app/live.py). Duplicate feed timestamps are skipped via
+ON CONFLICT DO NOTHING.
 """
 import os
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 import psycopg
-import requests
 
-API_URL = "https://api.jcdecaux.com/vls/v1/stations"
-CONTRACT = "dublin"
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from app.live import LiveFeedError, Station, fetch_stations  # noqa: E402
 
 INSERT_SQL = (
     "INSERT INTO snapshots"
@@ -38,30 +37,15 @@ def env(name: str) -> str:
     sys.exit(f"{name} not set (env var or .env)")
 
 
-def parse_rows(payload: list) -> list:
-    return [
-        (
-            int(s["number"]),
-            s["name"],
-            datetime.fromtimestamp(s["last_update"] / 1000, tz=timezone.utc),
-            int(s["available_bikes"]),
-            int(s["available_bike_stands"]),
-        )
-        for s in payload
-    ]
+def to_rows(stations: list[Station]) -> list:
+    return [(s.number, s.name, s.updated, s.bikes, s.stands) for s in stations]
 
 
 def main() -> None:
-    resp = requests.get(
-        API_URL,
-        params={"contract": CONTRACT, "apiKey": env("JCDECAUX_API_KEY")},
-        timeout=30,
-    )
-    if resp.status_code != 200:
-        sys.exit(f"feed returned HTTP {resp.status_code}")
-    rows = parse_rows(resp.json())
-    if not rows:
-        sys.exit("feed returned zero stations")
+    try:
+        rows = to_rows(fetch_stations())
+    except LiveFeedError as exc:
+        sys.exit(str(exc))
     with psycopg.connect(env("DATABASE_URL")) as conn, conn.cursor() as cur:
         cur.executemany(INSERT_SQL, rows)
         inserted = cur.rowcount
