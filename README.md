@@ -24,7 +24,7 @@ before** the model/serving code that had to beat/match them existed
 | Train/serve parity | Deployed `POST /predict` reproduced the pre-committed golden value **17.9037 exactly** | `docs/handover.md` Anchor Results, Phase 5 |
 | Unattended ingestion | **30/30 scheduled runs succeeded** over a 12-hour hands-off window; all 24 half-hour trigger slots hit | GitHub Actions run history; `docs/handover.md` Anchor Results, Phase 6 |
 | Training data | 1.88M rows, 115 stations, Mar–May 2026 (Smart Dublin GBFS archives) | `data/DATA_AUDIT.md` |
-| Tests | 20 passing (`pytest`) | `tests/` |
+| Tests | 39 passing (`pytest`) | `tests/` |
 
 ## Architecture
 
@@ -69,7 +69,7 @@ psycopg 3 · pytest
 ```
 pip install -r requirements.txt
 uvicorn app.main:app --reload
-pytest                             # 20 tests, no network/DB required
+pytest                             # 39 tests, no network/DB required
 ```
 
 ## Data sources
