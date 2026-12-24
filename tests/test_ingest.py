@@ -4,23 +4,20 @@ from pathlib import Path
 
 import pytest
 
-from scripts.ingest_snapshot import INSERT_SQL, main, parse_rows
+from app.live import parse_feed
+from scripts.ingest_snapshot import INSERT_SQL, main, to_rows
 
 FIXTURE = json.loads(
-    (Path(__file__).parent / "fixtures" / "stations_sample.json").read_text()
+    (Path(__file__).parent / "fixtures" / "gbfs_sample.json").read_text()
 )
 
 
-def test_parse_rows_maps_payload_to_column_tuples():
-    rows = parse_rows(FIXTURE)
-    assert len(rows) == 3
+def test_to_rows_maps_stations_to_column_tuples():
+    rows = to_rows(parse_feed(FIXTURE["information"], FIXTURE["status"]))
+    assert len(rows) == 2
     station_id, name, ts, bikes, stands = rows[0]
-    # Values from the captured real payload (MOUNT STREET LOWER first)
-    assert name == "MOUNT STREET LOWER"
-    assert isinstance(station_id, int)
+    assert (station_id, name, bikes, stands) == (56, "MOUNT STREET LOWER", 3, 37)
     assert ts.tzinfo == timezone.utc
-    assert bikes == 18
-    assert stands == 22
     # Tuple arity matches the INSERT placeholders
     assert INSERT_SQL.count("%s") == len(rows[0])
 
@@ -33,10 +30,7 @@ def test_non_200_feed_exits_nonzero(monkeypatch):
     class FakeResponse:
         status_code = 503
 
-    monkeypatch.setattr(
-        "scripts.ingest_snapshot.requests.get", lambda *a, **k: FakeResponse()
-    )
-    monkeypatch.setenv("JCDECAUX_API_KEY", "dummy")
+    monkeypatch.setattr("app.live.requests.get", lambda *a, **k: FakeResponse())
     with pytest.raises(SystemExit) as exc:
         main()
     assert "503" in str(exc.value)

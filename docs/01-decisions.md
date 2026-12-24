@@ -22,6 +22,13 @@
 - **Rationale (one line):** Official, documented, free, station-level JSON.
 - **Reopen when:** Phase 1's anchor fails on BOTH endpoints — then pick a
   different live Irish dataset (e.g. EirGrid demand) and re-run planning.
+- **Amended 2026-12-24:** the live source is now the operator's own GBFS
+  v2 feed (`api.cyclocity.fr/contracts/dublin/gbfs/v2`, no key). Between
+  21:30 and 22:30 UTC on 2026-12-16 the JCDecaux v1 feed went from 113 to
+  117 stations, `MOUNT STREET LOWER` was no longer found by name, and
+  ingestion fell from 113 new rows per run to 0-7. Station numbers match
+  between the two feeds. JCDecaux's contract ends in September 2027, so
+  expect to revisit this then.
 
 ### D2 — Modeling stack: Python + scikit-learn, no deep learning
 - **Decision:** Python 3.12 (≥3.11 acceptable), pandas ≥2.2,
